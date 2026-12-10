@@ -25,9 +25,10 @@ import sys
 HERE = os.path.dirname(os.path.abspath(__file__))
 # Rules live at the package's .apm/rules directory.
 RULES = os.path.abspath(os.path.join(HERE, "..", ".apm", "rules"))
-EVAL = os.path.join(HERE, "rules-eval.py")
-DENY = os.path.join(HERE, "orchestrator-claim-deny.py")
-START = os.path.join(HERE, "contract-start.py")
+HOOK_SCRIPTS = os.path.abspath(os.path.join(HERE, "..", ".apm", "hooks", "scripts"))
+EVAL = os.path.join(HOOK_SCRIPTS, "rules-eval.py")
+DENY = os.path.join(HOOK_SCRIPTS, "orchestrator-claim-deny.py")
+START = os.path.join(HOOK_SCRIPTS, "contract-start.py")
 ARCH = os.path.join(RULES, "architect.rules.json")
 
 findings = []

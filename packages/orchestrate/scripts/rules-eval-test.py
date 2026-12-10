@@ -19,7 +19,8 @@ import tempfile
 import time
 
 HERE = os.path.dirname(os.path.abspath(__file__))
-EVAL = os.path.join(HERE, "rules-eval.py")
+HOOK_SCRIPTS = os.path.abspath(os.path.join(HERE, "..", ".apm", "hooks", "scripts"))
+EVAL = os.path.join(HOOK_SCRIPTS, "rules-eval.py")
 RULES = os.path.abspath(os.path.join(HERE, "..", ".apm", "rules"))
 ARCH = os.path.join(RULES, "architect.rules.json")
 ADVISOR = os.path.join(RULES, "advisor.rules.json")
