@@ -505,6 +505,48 @@ check(
     f"{calls!r}",
 )
 
+
+
+def main_output(payload, resources):
+    """Run MODULE.main on payload with fixture beads; return the parsed hook output."""
+    import contextlib
+    import io
+
+    original_read = MODULE.read_payload
+    MODULE.read_payload = lambda: payload
+    MODULE.bd_json = lambda *args: list(resources)
+    buf = io.StringIO()
+    try:
+        with contextlib.redirect_stdout(buf):
+            try:
+                MODULE.main()
+            except SystemExit:
+                pass
+    finally:
+        MODULE.read_payload = original_read
+        MODULE.bd_json = original_bd_json
+    return json.loads(buf.getvalue() or "null")
+
+
+for _malformed in (None, [1], "x", 3):
+    _out = main_output(
+        {
+            "cwd": "/x/arch-review",
+            "agent_id": "agt_01H9xQ",
+            "agent_type": "reviewer",
+            "_rules_file": REVIEWER,
+            "_bead": _malformed,
+        },
+        [_wt_bead],
+    )
+    check(
+        f"malformed _bead {type(_malformed).__name__} still enforces the live claim",
+        isinstance(_out, dict)
+        and _out.get("decision") == "block"
+        and "claim_release" in _out.get("reason", ""),
+        f"{_out!r}",
+    )
+
 resolved, _violations, _calls = resolve_with(
     [_wt_bead],
     {"cwd": "/x/arch-review", "agent_id": "agt_01H9xQ", "agent_type": "reviewer"},
