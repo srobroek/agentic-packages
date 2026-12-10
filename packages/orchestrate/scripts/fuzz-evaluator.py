@@ -139,6 +139,10 @@ def attack_vectors():
     def is_block(v):
         return isinstance(v, dict) and v.get("decision") == "block"
 
+    # A non-object inline bead must not crash the evaluator.
+    for malformed in ([1], "x", 3, True):
+        ev(malformed, agent="")
+
     # 1. Authority bypass: closed status must ALWAYS block, even fully complete.
     v = ev(
         bead(

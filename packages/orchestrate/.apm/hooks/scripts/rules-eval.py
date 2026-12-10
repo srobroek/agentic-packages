@@ -485,6 +485,9 @@ def main() -> None:
     agent_type = payload.get("agent_type") or payload.get("agent") or ""
     # Fixture mode: payload carries the bead inline (conformance suite).
     fixture_bead = payload.get("_bead")
+    if fixture_bead is not None and not isinstance(fixture_bead, dict):
+        # A malformed fixture is not a bead; resolve the claim as usual.
+        fixture_bead = None
     rules_file = payload.get("_rules_file") or ""
 
     if fixture_bead is not None:
