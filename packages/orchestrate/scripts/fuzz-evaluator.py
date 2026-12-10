@@ -33,6 +33,7 @@ ARCH = os.path.join(RULES, "architect.rules.json")
 
 findings = []
 runs = 0
+stderr_log = []
 
 
 def invoke(script, payload_str, env=None):
@@ -48,6 +49,9 @@ def invoke(script, payload_str, env=None):
             timeout=45,
             env={**os.environ, "RULES_DIR": RULES, **(env or {})},
         )
+        if p.returncode != 0 and p.stderr:
+            # Keep the child's error so a CI-only failure is diagnosable.
+            stderr_log.append(f"{os.path.basename(script)} rc={p.returncode}: {p.stderr[-600:]}")
         return p.stdout, p.returncode, False
     except subprocess.TimeoutExpired:
         return "", -1, True
