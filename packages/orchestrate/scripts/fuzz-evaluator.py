@@ -262,6 +262,8 @@ def main():
             print(f"FUZZ FINDINGS ({len(findings)}):")
             for f in findings:
                 print("  -", f)
+            for line in stderr_log:
+                print("  stderr:", line)
             sys.exit(1)
         print(f"fuzz(attack-only): no findings across {runs} invocations — engine held.")
         sys.exit(0)
@@ -277,6 +279,8 @@ def main():
         print(f"FUZZ FINDINGS ({len(findings)}):")
         for f in findings:
             print("  -", f)
+        for line in stderr_log:
+            print("  stderr:", line)
         sys.exit(1)
     print(f"fuzz: no findings across {runs} invocations — engine held.")
     sys.exit(0)
