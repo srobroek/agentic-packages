@@ -512,9 +512,21 @@ def main_output(payload, resources):
     import contextlib
     import io
 
+    import copy
+
     original_read = MODULE.read_payload
+    original_write = MODULE.bd_write
+    writes = []
+
+    def fake_bd_json(*args):
+        # Only `list` returns beads; comments and show come back empty, so the
+        # fixture never hydrates with a reference to itself.
+        return copy.deepcopy(list(resources)) if args and args[0] == "list" else []
+
     MODULE.read_payload = lambda: payload
-    MODULE.bd_json = lambda *args: list(resources)
+    MODULE.bd_json = fake_bd_json
+    # Never reach a real bd: the bounce path writes stop_attempts.
+    MODULE.bd_write = lambda *args: writes.append(args)
     buf = io.StringIO()
     try:
         with contextlib.redirect_stdout(buf):
@@ -525,6 +537,7 @@ def main_output(payload, resources):
     finally:
         MODULE.read_payload = original_read
         MODULE.bd_json = original_bd_json
+        MODULE.bd_write = original_write
     return json.loads(buf.getvalue() or "null")
 
 
