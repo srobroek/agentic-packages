@@ -55,7 +55,7 @@ predicate type is a schema version bump.
 
 ## Consumers
 
-1. **Evaluator** (`packages/orchestrate/scripts/rules-eval.py`): stdin = hook
+1. **Evaluator** (`packages/orchestrate/.apm/hooks/scripts/rules-eval.py`): stdin = hook
    payload JSON; loads the rules file for `agent_type`; resolves the stamped
    activation resource; emits the hook decision JSON.
 2. **Compile-time generator** (build step): renders the "Your bead contract"
