@@ -18,7 +18,13 @@ targets:
   - codex
 includes:
   - .apm/agents
-  - .apm/hooks
+  - .apm/hooks/orchestrate-claude-hooks.json
+  - .apm/hooks/orchestrate-codex-hooks.json
+  - .apm/hooks/scripts/contract-start.py
+  - .apm/hooks/scripts/orchestrate_run_marker.py
+  - .apm/hooks/scripts/orchestrator-claim-deny.py
+  - .apm/hooks/scripts/orchestrator-run-activate.py
+  - .apm/hooks/scripts/rules-eval.py
   - .apm/rules
   - .apm/skills/orchestrate/SKILL.md
   - .apm/skills/orchestrate/formulas

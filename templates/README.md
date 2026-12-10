@@ -38,7 +38,10 @@ This is the script-location bug these templates exist to prevent:
   `.apm/skills/<name>/scripts/check.sh` -- nested under the skill dir.
 - **Hook** scripts are referenced from hook JSON as
   `${PLUGIN_ROOT}/scripts/guard.py` -- resolved from the plugin root -- so they
-  must live at the package-root `scripts/`.
+  must live at the package-root `scripts/`. Exception: a package with an
+  explicit `includes:` list keeps them in `.apm/hooks/scripts/` and references
+  `${PLUGIN_ROOT}/.apm/hooks/scripts/guard.py`, because apm 0.39 cannot include
+  a root `scripts/` path explicitly (see `packages/orchestrate`).
 - A **hybrid** has both at once. See `hybrid-package/`: `run.sh` is nested under
   the skill, `notify.sh` sits at the package root.
 

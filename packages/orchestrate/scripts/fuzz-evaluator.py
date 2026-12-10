@@ -25,13 +25,15 @@ import sys
 HERE = os.path.dirname(os.path.abspath(__file__))
 # Rules live at the package's .apm/rules directory.
 RULES = os.path.abspath(os.path.join(HERE, "..", ".apm", "rules"))
-EVAL = os.path.join(HERE, "rules-eval.py")
-DENY = os.path.join(HERE, "orchestrator-claim-deny.py")
-START = os.path.join(HERE, "contract-start.py")
+HOOK_SCRIPTS = os.path.abspath(os.path.join(HERE, "..", ".apm", "hooks", "scripts"))
+EVAL = os.path.join(HOOK_SCRIPTS, "rules-eval.py")
+DENY = os.path.join(HOOK_SCRIPTS, "orchestrator-claim-deny.py")
+START = os.path.join(HOOK_SCRIPTS, "contract-start.py")
 ARCH = os.path.join(RULES, "architect.rules.json")
 
 findings = []
 runs = 0
+stderr_log = []
 
 
 def invoke(script, payload_str, env=None):
@@ -47,6 +49,9 @@ def invoke(script, payload_str, env=None):
             timeout=45,
             env={**os.environ, "RULES_DIR": RULES, **(env or {})},
         )
+        if p.returncode != 0 and p.stderr:
+            # Keep the child's error so a CI-only failure is diagnosable.
+            stderr_log.append(f"{os.path.basename(script)} rc={p.returncode}: {p.stderr[-600:]}")
         return p.stdout, p.returncode, False
     except subprocess.TimeoutExpired:
         return "", -1, True
@@ -133,6 +138,10 @@ def attack_vectors():
 
     def is_block(v):
         return isinstance(v, dict) and v.get("decision") == "block"
+
+    # A non-object inline bead must not crash the evaluator.
+    for malformed in ([1], "x", 3, True):
+        ev(malformed, agent="")
 
     # 1. Authority bypass: closed status must ALWAYS block, even fully complete.
     v = ev(
@@ -257,6 +266,8 @@ def main():
             print(f"FUZZ FINDINGS ({len(findings)}):")
             for f in findings:
                 print("  -", f)
+            for line in stderr_log:
+                print("  stderr:", line)
             sys.exit(1)
         print(f"fuzz(attack-only): no findings across {runs} invocations — engine held.")
         sys.exit(0)
@@ -272,6 +283,8 @@ def main():
         print(f"FUZZ FINDINGS ({len(findings)}):")
         for f in findings:
             print("  -", f)
+        for line in stderr_log:
+            print("  stderr:", line)
         sys.exit(1)
     print(f"fuzz: no findings across {runs} invocations — engine held.")
     sys.exit(0)

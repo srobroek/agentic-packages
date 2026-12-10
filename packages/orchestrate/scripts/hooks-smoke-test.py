@@ -22,6 +22,7 @@ from pathlib import Path
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 HOOKS = os.path.abspath(os.path.join(HERE, "..", ".apm", "hooks"))
+HOOK_SCRIPTS = os.path.join(HOOKS, "scripts")
 SKILL = os.path.abspath(os.path.join(HERE, "..", ".apm", "skills", "orchestrate"))
 AGENTS = os.path.abspath(os.path.join(HERE, "..", ".apm", "agents"))
 passed = 0
@@ -40,7 +41,7 @@ def check(name, cond, detail=""):
 
 def run_hook(script, payload, env=None):
     proc = subprocess.run(
-        ["uv", "run", "--quiet", os.path.join(HERE, script)],
+        ["uv", "run", "--quiet", os.path.join(HOOK_SCRIPTS, script)],
         input=json.dumps(payload),
         capture_output=True,
         text=True,
@@ -303,7 +304,10 @@ print("=== script modes ===")
 # enforces the converse. The repo-wide counterpart is
 # .apm/scripts/check-script-invocation.py.
 mode_checked = [
-    path for path in sorted(Path(HERE).glob("*.py")) if path.read_bytes().startswith(b"#!")
+    path
+    for directory in (HERE, HOOK_SCRIPTS)
+    for path in sorted(Path(directory).glob("*.py"))
+    if path.read_bytes().startswith(b"#!")
 ] + [
     path
     for pattern in ("*.py", "*.sh")
@@ -331,7 +335,7 @@ for cfg in ("orchestrate-claude-hooks.json", "orchestrate-codex-hooks.json"):
             "orchestrator-claim-deny.py",
             "orchestrator-run-activate.py",
         ):
-            if script in refs and not os.path.isfile(os.path.join(HERE, script)):
+            if script in refs and not os.path.isfile(os.path.join(HOOK_SCRIPTS, script)):
                 ok = False
         check(f"{cfg} parses + refs exist", ok)
         commands = [
