@@ -1,5 +1,12 @@
 # Changelog
 
+## [19.0.6](https://github.com/srobroek/agentic-packages/compare/orchestrate--v19.0.5...orchestrate--v19.0.6) (2026-12-12)
+
+
+### Bug Fixes
+
+* **orchestrate:** move hook scripts under .apm/hooks for apm-cli 0.39 ([0220f03](https://github.com/srobroek/agentic-packages/commit/0220f0323c5196e1ce03bd7627f361ce360e4f61))
+
 ## [19.0.5](https://github.com/srobroek/agentic-packages/compare/orchestrate--v19.0.4...orchestrate--v19.0.5) (2026-09-14)
 
 
